@@ -219,6 +219,10 @@ contains
 
     real(kind_phys) :: clds(ncol)          ! stratiform cloud fraction
     real(kind_phys) :: fracev(ncol)        ! fraction of precip from above that is evaporating
+    ! with evaprain_atonce, strat precip from above counts as completely evaporated
+    ! when at least (1 - evap_complete_tol) of it evaporates within the layer
+    ! (same tolerance as the convective path in precpevap_convproc)
+    real(kind_phys), parameter :: evap_complete_tol = 0.02_kind_phys
     real(kind_phys) :: fracev_cu(ncol)     ! Fraction of convective precip from above that is evaporating
     real(kind_phys) :: fracp(ncol)         ! fraction of cloud water converted to precip
     real(kind_phys) :: pdog(ncol)          ! work variable (pdel/gravit)
@@ -323,11 +327,14 @@ contains
                     /max(1.e-12_kind_phys, precabs(i))
 
         ! If resuspending aerosol only when all the rain has totally
-        ! evaporated then zero out any aerosol tendency for partial
-        ! evaporation.
-        if (convproc_do_evaprain_atonce .and. &
-            (evaps(i, k)*pdog(i) < precabs(i)*(1._kind_phys - 1.e-6_kind_phys))) then
-          fracev(i) = 0._kind_phys
+        ! evaporated: resuspend everything once evaporation is complete to
+        ! within evap_complete_tol, and nothing for partial evaporation.
+        if (convproc_do_evaprain_atonce) then
+          if (fracev(i) >= 1._kind_phys - evap_complete_tol) then
+            fracev(i) = 1._kind_phys
+          else
+            fracev(i) = 0._kind_phys
+          end if
         end if
 
         ! trap to ensure reasonable ratio bounds
