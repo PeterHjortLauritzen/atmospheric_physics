@@ -602,7 +602,7 @@ contains
     rkelvinH2O_b = 1 + wtpct_flat*drho_dwt/ &
                    sulfate_density - 3._kind_phys*wtpct_flat*dsigma_dwt/(2._kind_phys*surf_tens)
 
-    rkelvinH2O_a = 2._kind_phys*wtmol_h2so4*surf_tens/ &
+    rkelvinH2O_a = 2._kind_phys*wtmol_h2o*surf_tens/ &
                    (sulfate_density*RGAS*t*r)
 
     rkelvinH2O = exp(rkelvinH2O_a*rkelvinH2O_b)
