@@ -582,7 +582,7 @@ contains
     sig2 = stc0(i) + stc1(i)*t
     ! calculate derivative needed later for kelvin factor for h2o
     dsigma_dwt = (sig2 - sig1)/(stwtp(i) - stwtp(i - 1))
-    surf_tens = sig1 + dsigma_dwt*(wtpct_flat - stwtp(i))
+    surf_tens = sig1 + dsigma_dwt*(wtpct_flat - stwtp(i - 1))
 
       !!  Calculate density (g/cm3) of sulfate of
       !!  different compositions as a linear function of temperature.
